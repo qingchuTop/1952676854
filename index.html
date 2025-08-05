@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>陆艽Datura - 点歌台</title>
+    <script src="https://cdn.tailwindcss.com/3.3.3"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Comic Neue', cursive;
+            background: linear-gradient(135deg, #8EC5FC 0%, #E0C3FC 100%);
+            color: #333;
+            min-h-screen;
+            position: relative;
+            overflow-x: hidden;
+        }
+        .btn-purple {
+            background-color: #9370DB;
+            transition: all 0.3s ease;
+        }
+        .btn-purple:hover {
+            background-color: #7b5cb3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(147, 112, 219, 0.3);
+        }
+        .copy-btn {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .copy-btn:hover {
+            color: #9370DB;
+        }
+        .avatar-border {
+            border: 4px solid #9370DB;
+            box-shadow: 0 5px 20px rgba(147, 112, 219, 0.3);
+        }
+        
+        /* 增强的玻璃态效果 */
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+        
+        /* 头像旋转动画 */
+        .avatar-rotate {
+            animation: rotate 10s linear infinite;
+        }
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        /* 可爱艺术时钟 */
+        .art-clock {
+            font-family: 'Caveat', cursive;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffccd5 0%, #d8b4fe 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            box-shadow: 0 5px 15px rgba(255, 182, 193, 0.4);
+            z-index: 100;
+            animation: pulse 3s ease-in-out infinite;
+        }
+        .art-clock::before {
+            content: "💖";
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 16px;
+        }
+        .art-clock::after {
+            content: "✨";
+            position: absolute;
+            bottom: -5px;
+            right: 15px;
+            font-size: 14px;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        /* 想和我说的话链接 */
+        .message-link {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.8);
+            color: #9370DB;
+            padding: 8px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            z-index: 100;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+        .message-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(147, 112, 219, 0.2);
+        }
+        
+        /* 音符飘落动画 */
+        .music-note {
+            position: fixed;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 20px;
+            pointer-events: none;
+            animation: float linear infinite;
+            top: -20px;
+            z-index: 1;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        /* 歌单表格样式 */
+        .song-table { margin-top: 1rem; }
+        .song-row:hover { background-color: rgba(255, 255, 255, 0.8); }
+        .sortable-header { cursor: pointer; transition: all 0.2s ease; }
+        .sortable-header:hover { color: #9370DB; }
+        
+        /* 响应式调整 */
+        @media (max-width: 640px) {
+            .art-clock { width: 70px; height: 70px; font-size: 24px; top: 15px; left: 15px; }
+            .message-link { padding: 6px 12px; font-size: 14px; top: 15px; right: 15px; }
+            .song-table .col-span-4 { col-span-5; }
+            .song-table .col-span-3 { col-span-2; font-size: 0.875rem; }
+            .song-table .col-span-2 { col-span-3; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 可爱艺术时钟 -->
+    <div class="art-clock" id="clock"></div>
+    
+    <!-- 右上角"想和我说的话"链接 -->
+    <a href="#" class="message-link" target="_blank">
+        <i class="fas fa-comment-dots mr-1"></i>想和我说的话
+        <!-- 此处替换为在线表格链接 -->
+    </a>
+
+    <div class="container mx-auto px-4 py-8 max-w-4xl relative z-10">
+        <!-- 个人介绍区域 -->
+        <div class="glassmorphism rounded-2xl shadow-md p-8 mb-10">
+            <div class="profile-section flex flex-col items-center">
+                <div class="mb-6">
+                    <img src="https://img.remit.ee/api/file/BQACAgUAAyEGAASHRsPbAAJoFGiR4Gkn5GgEnfYyYkdlh6iqGe6oAAInGQACrlKQVDVE0YbA-j7SNgQ.png" 
+                         alt="主播头像" 
+                         class="w-36 h-36 rounded-full avatar-border object-cover avatar-rotate">
+                </div>
+                
+                <div class="text-center">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-3 flex items-center justify-center">
+                        陆艽Datura <i class="fab fa-bilibili ml-2 text-pink-500"></i>
+                    </h1>
+                    
+                    <div class="text-gray-700 mb-6 max-w-md mx-auto space-y-2">
+                        <p class="flex items-center justify-center">
+                            <span class="mr-2">՞˶･֊･˶՞ಣ</span>
+                            <i class="fas fa-id-card mr-2 text-pink-400"></i>
+                            <span>UID: 3546736811313456</span>
+                        </p>
+                        <p class="flex items-center justify-center">
+                            <span class="mr-2">(๑•̀ㅂ•́)و✧</span>
+                            <i class="fas fa-clock mr-2 text-pink-400"></i>
+                            <span>直播时间: 早5点 | 晚7点</span>
+                        </p>
+                        <p class="flex items-center justify-center">
+                            <span class="mr-2">✨</span>
+                            <i class="fas fa-users mr-2 text-pink-400"></i>
+                            <span>直播通知群: 
+                                <span id="groupNum">624913658</span>
+                                <button onclick="copyToClipboard('groupNum')" class="copy-btn ml-2 text-gray-500">
+                                    <i class="far fa-copy"></i>
+                                </button>
+                            </span>
+                        </p>
+                    </div>
+                    
+                    <p class="text-xl font-medium text-purple-600 mb-6">
+                        <span class="mr-2">՞˶･֊･˶՞ಣ</span>
+                        "留下来，为我撑腰"
+                        <span class="ml-2">՞˶･֊･˶՞ಣ</span>
+                    </p>
+                    
+                    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                        <a href="https://live.bilibili.com/1952676854" target="_blank" class="btn-purple text-white px-6 py-2 rounded-full inline-block">
+                            <i class="fas fa-play mr-2"></i>进入直播间
+                        </a>
+                        <a href="https://space.bilibili.com/3546736811313456?spm_id_from=333.788.upinfo.head.click" target="_blank" class="bg-white text-purple-600 border border-purple-300 px-6 py-2 rounded-full inline-block transition-all duration-300 hover:bg-purple-50">
+                            <i class="fas fa-user-circle mr-2"></i>前往个人主页
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 点歌功能区域 -->
+        <div class="glassmorphism rounded-2xl shadow-md p-6 mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center justify-center">
+                <i class="fas fa-music mr-3 text-purple-500"></i>点歌台
+            </h2>
+            
+            <!-- 搜索框 -->
+            <div class="relative mb-6 max-w-md mx-auto">
+                <input type="text" id="searchInput" placeholder="搜索歌名或歌手..." 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-purple-300 bg-white/80">
+                <i class="fas fa-search absolute right-4 top-3 text-gray-400"></i>
+            </div>
+            
+            <!-- 歌单表格 -->
+            <div class="song-table">
+                <!-- 表头 -->
+                <div class="grid grid-cols-12 py-3 px-4 font-bold text-gray-700 border-b border-purple-100 bg-white/50 rounded-t-lg">
+                    <div class="col-span-4 sortable-header" onclick="sortSongs('title')">
+                        歌名 <i id="titleSortIcon" class="fas fa-sort ml-1"></i>
+                    </div>
+                    <div class="col-span-3 sortable-header" onclick="sortSongs('date')">
+                        时间 <i id="dateSortIcon" class="fas fa-sort ml-1"></i>
+                    </div>
+                    <div class="col-span-3 sortable-header" onclick="sortSongs('singer')">
+                        歌手 <i id="singerSortIcon" class="fas fa-sort ml-1"></i>
+                    </div>
+                    <div class="col-span-2 text-center">播放</div>
+                </div>
+                
+                <!-- 歌曲列表 -->
+                <div id="songList" class="divide-y divide-gray-200">
+                    <!-- JS动态生成 -->
+                </div>
+            </div>
+        </div>
+
+        <footer class="mt-12 text-center text-gray-500 text-sm">
+            <p>created with <span class="text-pink-500">❤️</span> by <a href="https://space.coze.cn" class="text-purple-500 hover:underline">coze space</a></p>
+            <p class="mt-1">页面内容均由 AI 生成，仅供参考 ՞˶･֊･˶՞ಣ</p>
+        </footer>
+    </div>
+
+    <script>
+        // ==============================================
+        // 👇👇👇 添加新歌单的位置（在此处添加/修改歌曲）
+        // ==============================================
+        const songs = [
+            {
+                title: "墨",          // 歌名
+                date: "2025-08-05",  // 日期（格式：YYYY-MM-DD）
+                singer: "林晚",       // 歌手名
+                url: "https://www.bilibili.com/video/BV1Tc82zPE7W/"  // 视频链接
+            },
+            {
+                title: "星夜低语",
+                date: "2025-08-05",
+                singer: "苏晴",
+                url: "https://www.bilibili.com/video/BV1K7K6zRErY/"
+            },
+            {
+                title: "晚风告白",
+                date: "2025-08-05",
+                singer: "夏语",
+                url: "https://www.bilibili.com/video/BV1A7E2zAEa2/"
+            },
+            {
+                title: "深海回响",
+                date: "2025-08-05",
+                singer: "海蓝",
+                url: "https://www.bilibili.com/video/BV14rX5YdEgF/"
+            },
+            {
+                title: "时光信笺",
+                date: "2025-08-05",
+                singer: "辰光",
+                url: "https://www.bilibili.com/video/BV1M3PLexEqQ/"
+            }
+            // 新增歌曲请按照上面的格式添加，注意用逗号分隔
+            // {
+            //     title: "新歌名",
+            //     date: "2025-08-06",
+            //     singer: "新歌手",
+            //     url: "新视频链接"
+            // }
+        ];
+        // ==============================================
+        // 👆👆👆 添加新歌单的位置（以上为歌曲数据区）
+        // ==============================================
+        
+        // 排序状态
+        let currentSort = { field: "title", order: "asc" };
+        
+        // 初始渲染歌曲列表
+        renderSongs(songs);
+        
+        // 时钟功能
+        function updateClock() {
+            const now = new Date();
+            const hours = now.getHours().toString().padStart(2, '0');
+            const minutes = now.getMinutes().toString().padStart(2, '0');
+            document.getElementById('clock').textContent = `${hours}:${minutes}`;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+        
+        // 音符飘落动画
+        function createMusicNote() {
+            const notes = ['♪', '♫', '♬', '🎵', '🎶'];
+            const note = document.createElement('div');
+            note.className = 'music-note';
+            note.innerHTML = notes[Math.floor(Math.random() * notes.length)];
+            note.style.left = `${Math.random() * 100}vw`;
+            note.style.animationDuration = `${Math.random() * 8 + 12}s`;
+            note.style.animationDelay = `${Math.random() * 5}s`;
+            note.style.fontSize = `${Math.random() * 10 + 15}px`;
+            document.body.appendChild(note);
+            setTimeout(() => note.remove(), 20000);
+        }
+        setInterval(createMusicNote, 500);
+        for (let i = 0; i < 10; i++) createMusicNote();
+        
+        // 复制群号功能
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = document.querySelector(`[onclick="copyToClipboard('${elementId}')"]`);
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                setTimeout(() => btn.innerHTML = '<i class="far fa-copy"></i>', 2000);
+            });
+        }
+        
+        // 搜索功能
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const term = this.value.toLowerCase();
+            const results = songs.filter(song => 
+                song.title.toLowerCase().includes(term) || song.singer.toLowerCase().includes(term)
+            );
+            renderSongs(results);
+        });
+        
+        // 排序功能
+        function sortSongs(field) {
+            currentSort = currentSort.field === field 
+                ? { ...currentSort, order: currentSort.order === "asc" ? "desc" : "asc" }
+                : { field, order: "asc" };
+            
+            const sorted = [...songs].sort((a, b) => {
+                if (a[field] < b[field]) return currentSort.order === "asc" ? -1 : 1;
+                if (a[field] > b[field]) return currentSort.order === "asc" ? 1 : -1;
+                return 0;
+            });
+            
+            renderSongs(sorted);
+            updateSortIcons();
+        }
+        
+        // 渲染歌曲列表
+        function renderSongs(list) {
+            const container = document.getElementById("songList");
+            container.innerHTML = list.map(song => `
+                <div class="grid grid-cols-12 py-3 px-4 items-center song-row">
+                    <div class="col-span-4 font-medium text-gray-800">${song.title}</div>
+                    <div class="col-span-3 text-sm text-gray-500">${song.date}</div>
+                    <div class="col-span-3 text-sm text-gray-600">${song.singer}</div>
+                    <div class="col-span-2 text-center">
+                        <a href="${song.url}" target="_blank" class="btn-purple text-white px-3 py-1 rounded-full text-sm">播放</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        // 更新排序图标
+        function updateSortIcons() {
+            document.querySelectorAll('[id$="SortIcon"]').forEach(icon => {
+                icon.className = "fas fa-sort ml-1";
+            });
+            const icon = document.getElementById(`${currentSort.field}SortIcon`);
+            icon.className = currentSort.order === "asc" ? "fas fa-sort-up ml-1" : "fas fa-sort-down ml-1";
+        }
+    </script>
+</body>
+</html>
